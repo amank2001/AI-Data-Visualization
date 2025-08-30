@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-5xl mx-auto p-6">
+  <!-- Page Header -->
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">My Dashboards</h1>
+    <a href="{% url 'dashboard_create' %}" 
+       class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700">
+      + New Dashboard
+    </a>
+  </div>
+
+  <!-- Dashboard List -->
+  {% if dashboards %}
+    <div class="grid gap-4">
+      {% for dashboard in dashboards %}
+        <div class="flex justify-between items-center bg-white shadow-lg p-4 rounded-lg shadow-blue-500/50">
+          <div>
+            <h2 class="text-xl font-semibold text-gray-700">{{ dashboard.name }}</h2>
+            <p class="text-sm text-gray-500">{{ dashboard.description|default:"No description" }}</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="{% url 'dashboard_detail' pk=dashboard.id %}" 
+               class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 text-sm">
+              View
+            </a>
+            <a href="{% url 'edit_dashboard' pk=dashboard.id %}" 
+               class="bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600 text-sm">
+              Edit
+            </a>
+            <a href="{% url 'delete_dashboard' pk=dashboard.id %}" 
+               class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-sm">
+              Delete
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-gray-500">No dashboards created yet. Click <strong>+ New Dashboard</strong> to create one.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

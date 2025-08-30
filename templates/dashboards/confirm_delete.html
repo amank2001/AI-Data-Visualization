@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+  <div class="max-w-md w-full bg-white rounded-2xl shadow-lg shadow-red-500/60 p-8 text-center" style="margin-bottom:18dvh;">
+    
+    <!-- Warning Icon -->
+    <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-6">
+      <svg class="h-8 w-8 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+           viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01M4.93 4.93l14.14 14.14M9.17 9.17L4.93 4.93m14.14 14.14L14.83 14.83M21 21H3"/>
+      </svg>
+    </div>
+
+    <!-- Title -->
+    <h2 class="text-2xl font-bold text-gray-900 mb-2">Delete {{ type }}</h2>
+    <p class="text-gray-600 mb-6">
+      Are you sure you want to delete <strong>{{ object }}</strong>? <br>
+      <span class="text-red-600 font-medium">This action cannot be undone.</span>
+    </p>
+
+    <!-- Form -->
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div class="flex justify-center gap-4">
+        <button type="submit" 
+                class="bg-red-600 hover:bg-red-700 text-white font-semibold px-5 py-2.5 rounded-lg shadow-md transition">
+          Yes, Delete
+        </button>
+        <a href="javascript:history.back()" 
+           class="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

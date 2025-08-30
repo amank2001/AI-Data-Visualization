@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="flex items-center justify-center max-h-screen bg-gray-100">
+  <div class="absolute inset-0">
+    <img src="https://images.stockcake.com/public/5/6/b/56b38e90-86b4-48a8-b935-501379057a6a/luminous-data-visualization-stockcake.jpg"
+         alt="Background"
+         class="w-full h-full object-cover opacity-100">
+    <div class="absolute inset-0 bg-black bg-opacity-10"></div>
+  </div>
+  <div class="relative z-10 w-full max-w-md bg-white opacity-90 shadow-lg rounded-2xl mt-6 p-8 shadow-blue-500/90">
+    <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Sign in to your account</h2>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div>
+        <label class="block text-gray-700 text-sm font-semibold mb-1">Username</label>
+        <input type="text" name="username"
+          class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-blue-500"
+          placeholder="Enter your username">
+
+      </div>
+
+      <div class="relative">
+        <label for="password" class="block text-gray-700 font-medium mb-1">Password</label>
+
+        <input id="password" name="password" type="password"
+          class="w-full p-2 pr-10 border rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Enter your password"
+          required>
+
+        <!-- Toggle Icon -->
+        <button type="button" onclick="togglePassword()"
+          class="absolute inset-y-0 right-0 px-3 py-9 flex text-gray-500">
+          <svg id="eye1" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 
+                   8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 
+                   7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+        </button>
+      </div>
+
+
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg shadow hover:bg-blue-700 transition">
+        Login
+      </button>
+    </form>
+
+    <p class="text-sm text-gray-600 mt-6 text-center">
+      Don’t have an account?
+      <a href="{% url 'register' %}" class="text-blue-600 hover:underline">Register here</a>
+    </p>
+  </div>
+</div>
+
+
+<script>
+  function togglePassword() {
+    const passwordField = document.getElementById("password");
+    const eyeIcon = document.getElementById("eyeIcon");
+
+    if (passwordField.type === "password") {
+      passwordField.type = "text";
+      eyeIcon.innerHTML = `
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.969 
+               9.969 0 012.24-3.95M9.88 9.88a3 3 0 104.24 4.24"/>`;
+    } else {
+      passwordField.type = "password";
+      eyeIcon.innerHTML = `
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 
+               7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>`;
+    }
+  }
+</script>
+
+{% endblock %}

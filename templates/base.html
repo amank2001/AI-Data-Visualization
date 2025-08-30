@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Data Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col ">
+
+    <!-- Navbar -->
+    <nav class="relative z-10 opacity-80 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white shadow-md shadow-blue-500/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-14 items-center">
+                <div class="flex items-center space-x-6">
+                    <a href="{% url 'dashboard_list' %}"
+                        class="text-xl font-bold tracking-wide hover:text-gray-200 transition">
+                        AI Data Dashboard
+                    </a>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    {% if user.is_authenticated %}
+                    <span class="hidden sm:inline text-lg font-medium">
+            Welcome, <span class="font-semibold">{{ user.username }}</span>
+          </span>
+                    <a href="{% url 'dashboard_list' %}"
+                        class=" bg-blue-500 px-3 py-1.5 rounded-lg text-sm hover:bg-blue-600 font-medium shadow transition">
+                        Dashboards
+                    </a>
+                    <a href="{% url 'logout_confirm' %}"
+                        class="bg-red-500 hover:bg-red-600 px-3 py-1.5 rounded-lg text-sm font-medium shadow transition">
+                        Logout
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="bg-white text-indigo-600 px-3 py-1.5 rounded-lg text-sm font-medium shadow hover:bg-gray-100 transition">
+                        Login
+                    </a>
+                    <a href="{% url 'register' %}" class="bg-yellow-400 hover:bg-yellow-500 text-black px-3 py-1.5 rounded-lg text-sm font-medium shadow transition">
+                        Sign up
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div id="messages" class="max-w-lg mx-auto mt-4 space-y-2">
+        {% for message in messages %}
+      <div class="px-4 py-3 rounded-lg shadow-md text-white 
+                  {% if message.tags == 'success' %} bg-green-600 
+                  {% elif message.tags == 'error' %} bg-red-600 
+                  {% else %} bg-blue-600 {% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+    </div>
+    <script>
+    setTimeout(() => {
+      const messages = document.getElementById("messages");
+      if (messages) {
+        messages.style.transition = "opacity 0.5s ease";
+        messages.style.opacity = "0";
+        setTimeout(() => messages.remove(), 500); 
+      }
+    }, 1000); 
+  </script>
+    {% endif %}
+
+
+    <!-- Main Content -->
+    <main class="flex-1 container mx-auto px-6 py-3">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative shadow-md shadow-blue-950 py-2">
+        <div class="container mx-auto text-center text-blue-500 text-sm">
+            © 2025 AI Data Dashboard. All rights reserved.
+        </div>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="max-w-5xl mx-auto px-4 py-6">
+  <!-- Dashboard Header -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">{{ dashboard.name }}</h1>
+    <p class="text-gray-600 mt-2">{{ dashboard.description }}</p>
+  </div>
+
+  <!-- Dataset Upload Card -->
+  <div class="bg-white shadow-lg rounded-2xl p-6 mt-0 mb-8 shadow-green-500/50">
+    <h2 class="text-xl font-semibold text-gray-800 mb-2">Upload Dataset</h2>
+    <form method="post" enctype="multipart/form-data" class="bg-white p-5 rounded-lg shadow space-y-4">
+      {% csrf_token %}
+
+      <div>
+        <label for="{{ form.name.id_for_label }}" class="block text-gray-700 font-medium -mt-6 mb-1">
+          Dataset Name
+        </label>
+        <div class="max-w-min border border-black p-2 focus:ring-2 focus:ring-blue-500">{{ form.name }}</div>
+      </div>
+
+      <div>
+        <label for="{{ form.file.id_for_label }}" class="block text-gray-700 font-medium mb-1">
+          Upload File
+        </label>
+        {{ form.file }}
+      </div>
+
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition">
+        Upload
+      </button>
+    </form>
+
+  </div>
+
+  <!-- Datasets List -->
+  <div class="bg-white shadow-lg rounded-2xl p-6 mb-8 shadow-green-500/50">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Datasets</h2>
+    <ul class="space-y-2">
+      {% for ds in datasets %}
+      <li class="flex justify-between items-center p-3 bg-gray-50 rounded-lg border">
+        <span class="font-medium text-gray-700">{{ ds.name }}</span>
+        <a href="{% url 'delete_dataset' ds.id %}"
+          class="text-sm text-red-600 hover:text-red-800 font-medium">Delete</a>
+      </li>
+      {% empty %}
+      <li class="text-gray-500">No datasets uploaded yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+ <!-- Visualizations -->
+  <div class="bg-white shadow-lg rounded-2xl p-6 mb-8 shadow-green-500/50">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Visualizations</h2>
+
+    <div id="visualizations-container" class="space-y-6">
+      <div class="grid md:grid-cols-2 gap-6">
+
+        {% for viz in visualizations %}
+        <div
+          class="relative p-4 bg-gray-50 rounded-xl border shadow-sm shadow-green-500 hover:shadow-md hover:shadow-green-600 transition">
+
+          <!-- Enlarge Icon  -->
+          <button onclick="openModal('{{ viz.id }}')" class="absolute top-3 right-9 text-blue-600 hover:text-blue-800"
+            title="View">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+              stroke="currentColor" class="size-6">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+            </svg>
+
+          </button>
+
+          <!-- Delete button -->
+          <a href="{% url 'delete_visualization' viz.id %}"
+            class="absolute top-3 right-3 text-red-500 hover:text-red-700 transition"
+            onclick="return confirm('Are you sure you want to delete this visualization?');" title="Delete">
+            <!-- Trash Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 
+                00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </a>
+
+          <!-- Viz Content -->
+          <h3 class=" max-w-96 text-lg font-bold mb-3 text-gray-800">{{ viz.title }}</h3>
+
+          {% if viz.image %}
+          <img src="{{ viz.image.url }}" class="rounded-lg border mb-3" />
+          {% endif %}
+
+          {% if viz.map_html %}
+          <div class="rounded-lg overflow-hidden border mb-3">
+            {{ viz.map_html|safe }}
+          </div>
+          {% endif %}
+
+          {% if viz.description %}
+          <p class="text-sm text-gray-600 whitespace-pre-wrap">{{ viz.description }}</p>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-gray-500">No visualizations yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="vizModal" class="fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center z-50">
+      <div id="inModal"
+        class="bg-white rounded-lg shadow-xl max-w-4xl w-full p-6 relative transform scale-90 opacity-0 transition-all duration-300">
+
+        <!-- Close Button -->
+        <button onclick="closeModal()"
+          class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-xl font-bold">✖</button>
+
+        <!-- Content -->
+        <h3 id="modalTitle" class="text-lg font-semibold mb-4"></h3>
+        <div id="modalContent" class="flex justify-center"></div>
+
+        <!-- Download -->
+        <div class="mt-4 flex justify-end">
+          <a id="downloadLink" href="#" download
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow">
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Chart Generator -->
+  <div class="bg-white shadow-lg rounded-2xl p-6 shadow-green-500/50">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Create a Chart with AI</h2>
+    <form id="ai-form" method="POST" action="{% url 'ai_generate_viz' pk=dashboard.id %}" class="space-y-4" data-ajax>
+      {% csrf_token %}
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Use dataset:</label>
+        <select name="dataset_id" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
+          <option value="">Latest</option>
+          {% for ds in datasets %}
+          <option value="{{ ds.id }}">{{ ds.file.name|slice:'8:' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Prompt</label>
+        <input type="text" name="prompt" placeholder="e.g., Bar chart of average sales by region"
+          class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500" required>
+      </div>
+
+      <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg shadow transition">
+        Generate
+      </button>
+    </form>
+
+  <script>
+    function openModal(vizId) {
+      const modal = document.getElementById("vizModal");
+      const maincard = document.getElementById("inModal");
+      const title = document.getElementById("modalTitle");
+      const content = document.getElementById("modalContent");
+      const downloadLink = document.getElementById("downloadLink");
+
+      const card = document.querySelector(`[onclick="openModal('${vizId}')"]`).closest("div.p-4");
+
+      title.innerText = card.querySelector("h3").innerText;
+
+      const img = card.querySelector("img");
+      const map = card.querySelector("iframe, .folium-map");
+
+      content.innerHTML = "";
+      if (img) {
+        let enlarged = document.createElement("img");
+        enlarged.src = img.src;
+        enlarged.className = "max-h-[70vh] rounded border";
+        content.appendChild(enlarged);
+        downloadLink.href = img.src;
+        downloadLink.style.display = "inline-block";
+      } else if (map) {
+        content.innerHTML = card.querySelector("div").innerHTML;
+        downloadLink.style.display = "none"; // maps can’t be downloaded directly
+      } else {
+        content.innerHTML = "<p>No visualization available.</p>";
+        downloadLink.style.display = "none";
+      }
+
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        maincard.classList.remove("scale-90", "opacity-0");
+        maincard.classList.add("scale-100", "opacity-100");
+      }, 10);
+    }
+
+    function closeModal() {
+
+      const modal = document.getElementById("vizModal");
+      const maincard = document.getElementById("inModal");
+
+      maincard.classList.remove("scale-100", "opacity-100");
+      maincard.classList.add("scale-90", "opacity-0");
+
+      setTimeout(() => {
+        modal.classList.add("hidden");
+      }, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+  const aiForm = document.getElementById("ai-form");  
+  const vizContainer = document.getElementById("visualizations-container");  
+
+  if (aiForm) {
+    aiForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      // Create loading card
+      const loadingCard = document.createElement("div");
+      loadingCard.className = "bg-white shadow-md rounded-lg p-4 flex flex-col items-center justify-center animate-pulse";
+      loadingCard.innerHTML = `
+        <div class="h-40 w-full flex items-center justify-center">
+          <svg class="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+        </div>
+        <p class="mt-2 text-gray-500 text-sm">Generating visualization...</p>
+      `;
+
+      // Insert loading card at top
+      vizContainer.prepend(loadingCard);
+
+      // Scroll to it
+      loadingCard.scrollIntoView({ behavior: "smooth" });
+
+      // AJAX request
+      const formData = new FormData(aiForm);
+      fetch(aiForm.action, {
+        method: "POST",
+        body: formData,
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+      })
+      .then(res => res.text())
+      .then(html => {
+        // Replace loading card with new visualization card
+        loadingCard.outerHTML = html;
+      })
+      .catch(err => {
+        loadingCard.innerHTML = `<p class="text-red-500">Error generating visualization</p>`;
+      });
+    });
+  }
+});
+
+  </script>
+
+  {% endblock %}

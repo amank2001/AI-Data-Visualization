@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Upload Dataset for {{ dashboard.name }}</h2>
+<form method="post" enctype="multipart/form-data" class="mt-4 flex space-x-2">
+    {% csrf_token %}
+    {{ form.file }}
+    <button type="submit"
+            class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+      Upload Dataset
+    </button>
+  </form>
+{% endblock %}
